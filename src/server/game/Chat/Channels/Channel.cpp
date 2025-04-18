@@ -185,10 +185,7 @@ void Channel::JoinChannel(Player* player, std::string const& pass)
         return;
     }
 
-    if (HasFlag(CHANNEL_FLAG_LFG) &&
-            sWorld->getBoolConfig(CONFIG_RESTRICTED_LFG_CHANNEL) &&
-            AccountMgr::IsPlayerAccount(player->GetSession()->GetSecurity()) &&
-            player->GetGroup())
+    if (IsLFG() && sWorld->getBoolConfig(CONFIG_RESTRICTED_LFG_CHANNEL) && !player->IsUsingLfg())
     {
         WorldPacket data;
         MakeNotInLfg(&data);
@@ -706,7 +703,7 @@ void Channel::List(Player const* player)
     data << GetName();                                  // channel name
     data << uint8(GetFlags());                          // channel flags?
 
-    size_t pos = data.wpos();
+    std::size_t pos = data.wpos();
     data << uint32(0);                                  // size of list, placeholder
 
     uint32 count  = 0;

@@ -18,6 +18,7 @@
 #ifndef AZEROTHCORE_PET_H
 #define AZEROTHCORE_PET_H
 
+#include "CharmInfo.h"
 #include "PetDefines.h"
 #include "TemporarySummon.h"
 
@@ -157,7 +158,7 @@ protected:
 
     std::unique_ptr<DeclinedName> m_declinedname;
 
-    Unit*      m_tempspellTarget;
+    ObjectGuid m_tempspellTarget;
     ObjectGuid m_tempoldTarget;
     bool       m_tempspellIsPositive;
     uint32     m_tempspell;
