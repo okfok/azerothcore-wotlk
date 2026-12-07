@@ -1,14 +1,14 @@
 /*
  * This file is part of the AzerothCore Project. See AUTHORS file for Copyright information
  *
- * This program is free software; you can redistribute it and/or modify it
- * under the terms of the GNU Affero General Public License as published by the
- * Free Software Foundation; either version 3 of the License, or (at your
- * option) any later version.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful, but WITHOUT
  * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
  * more details.
  *
  * You should have received a copy of the GNU General Public License along
@@ -20,6 +20,7 @@
 
 #include "Battleground.h"
 #include "BattlegroundScore.h"
+#include "WorldStateDefines.h"
 
 #define BG_AV_CAPTIME                   240000  //4:00
 #define BG_AV_SNOWFALL_FIRSTCAP         300000  //5:00 but i also have seen 4:05
@@ -28,23 +29,18 @@
 #define SEND_MSG_NEAR_LOSE              120
 
 #define BG_AV_KILL_BOSS                 4
-#define BG_AV_REP_BOSS                  (sWorld->getIntConfig(CONFIG_BATTLEGROUND_ALTERAC_REP_ONBOSSDEATH)) // Blizzlike default is 350
 
 #define BG_AV_KILL_CAPTAIN              3
-#define BG_AV_REP_CAPTAIN               125
 #define BG_AV_RES_CAPTAIN               100
 
 #define BG_AV_KILL_TOWER                3
-#define BG_AV_REP_TOWER                 12
 #define BG_AV_RES_TOWER                 75
 
 #define BG_AV_GET_COMMANDER             1 //for a safely returned wingcommander
 //bonushonor at the end
 #define BG_AV_KILL_SURVIVING_TOWER      2
-#define BG_AV_REP_SURVIVING_TOWER       12
 
 #define BG_AV_KILL_SURVIVING_CAPTAIN    2
-#define BG_AV_REP_SURVIVING_CAPTAIN     125
 
 #define AV_EVENT_START_BATTLE           9166 // Achievement: The Alterac Blitz
 
@@ -107,7 +103,7 @@ enum BG_AV_Sounds
 
 enum BG_AV_OTHER_VALUES
 {
-    AV_STATICCPLACE_MAX         = 123,
+    AV_STATICCPLACE_MAX         = 122,
     AV_NORTH_MINE               = 0,
     AV_SOUTH_MINE               = 1,
     AV_MINE_TICK_TIMER          = 45000,
@@ -798,55 +794,57 @@ enum BG_AV_CreaturePlace
     //irondeep
     //miner:
     AV_CPLACE_MINE_N_1_MIN      = 77,
-    AV_CPLACE_MINE_N_1_MAX      = 136,
+    AV_CPLACE_MINE_N_1_MAX      = 135,
     //special types
-    AV_CPLACE_MINE_N_2_MIN      = 137,
-    AV_CPLACE_MINE_N_2_MAX      = 192,
+    AV_CPLACE_MINE_N_2_MIN      = 136,
+    AV_CPLACE_MINE_N_2_MAX      = 190,
     //boss
-    AV_CPLACE_MINE_N_3          = 193,
+    AV_CPLACE_MINE_N_3          = 191,
     //coldtooth
     //miner:
-    AV_CPLACE_MINE_S_1_MIN      = 194,
-    AV_CPLACE_MINE_S_1_MAX      = 250,
+    AV_CPLACE_MINE_S_1_MIN      = 192,
+    AV_CPLACE_MINE_S_1_MAX      = 248,
     //special types
-    AV_CPLACE_MINE_S_2_MIN      = 251,
-    AV_CPLACE_MINE_S_2_MAX      = 289,
+    AV_CPLACE_MINE_S_2_MIN      = 249,
+    AV_CPLACE_MINE_S_2_MAX      = 287,
     //vermin
-    AV_CPLACE_MINE_S_S_MIN      = 290,
-    AV_CPLACE_MINE_S_S_MAX      = 299,
+    AV_CPLACE_MINE_S_S_MIN      = 288,
+    AV_CPLACE_MINE_S_S_MAX      = 297,
     //boss
-    AV_CPLACE_MINE_S_3          = 300,
+    AV_CPLACE_MINE_S_3          = 298,
 
     //herald
-    AV_CPLACE_HERALD          = 301,
+    AV_CPLACE_HERALD          = 299,
 
     //node aura triggers
-    AV_CPLACE_TRIGGER01       = 302,
-    AV_CPLACE_TRIGGER02       = 303,
-    AV_CPLACE_TRIGGER03       = 304,
-    AV_CPLACE_TRIGGER04       = 305,
-    AV_CPLACE_TRIGGER05       = 306,
-    AV_CPLACE_TRIGGER06       = 307,
-    AV_CPLACE_TRIGGER07       = 308,
-    AV_CPLACE_TRIGGER08       = 309,
-    AV_CPLACE_TRIGGER09       = 310,
-    AV_CPLACE_TRIGGER10       = 311,
-    AV_CPLACE_TRIGGER11       = 312,
-    AV_CPLACE_TRIGGER12       = 313,
-    AV_CPLACE_TRIGGER13       = 314,
-    AV_CPLACE_TRIGGER14       = 315,
-    AV_CPLACE_TRIGGER15       = 316,
+    AV_CPLACE_TRIGGER01       = 300,
+    AV_CPLACE_TRIGGER02       = 301,
+    AV_CPLACE_TRIGGER03       = 302,
+    AV_CPLACE_TRIGGER04       = 303,
+    AV_CPLACE_TRIGGER05       = 304,
+    AV_CPLACE_TRIGGER06       = 305,
+    AV_CPLACE_TRIGGER07       = 306,
+    AV_CPLACE_TRIGGER08       = 307,
+    AV_CPLACE_TRIGGER09       = 308,
+    AV_CPLACE_TRIGGER10       = 309,
+    AV_CPLACE_TRIGGER11       = 310,
+    AV_CPLACE_TRIGGER12       = 311,
+    AV_CPLACE_TRIGGER13       = 312,
+    AV_CPLACE_TRIGGER14       = 313,
+    AV_CPLACE_TRIGGER15       = 314,
 
     //boss, captain triggers
-    AV_CPLACE_TRIGGER16       = 317,
-    AV_CPLACE_TRIGGER17       = 318,
-    AV_CPLACE_TRIGGER18       = 319,
-    AV_CPLACE_TRIGGER19       = 320,
+    AV_CPLACE_TRIGGER16       = 315,
+    AV_CPLACE_TRIGGER17       = 316,
+    AV_CPLACE_TRIGGER18       = 317,
+    AV_CPLACE_TRIGGER19       = 318,
 
-    AV_CPLACE_MAX             = 321,
+    AV_CPLACE_MAX             = 319,
 
-    AV_CPLACE_A_BOSS          = 381,
-    AV_CPLACE_H_BOSS          = 443
+    AV_CPLACE_A_BOSS          = AV_CPLACE_MAX + 59,
+    AV_CPLACE_H_BOSS          = AV_CPLACE_MAX + 121,
+    AV_CPLACE_A_CAPTAIN       = AV_CPLACE_MAX + 60,
+    AV_CPLACE_H_CAPTAIN       = AV_CPLACE_MAX + 58
 };
 
 //x, y, z, o
@@ -970,7 +968,6 @@ const float BG_AV_CreaturePos[AV_CPLACE_MAX][4] =
     {916.852f, -393.891f, 60.1726f, 2.71695f},
     {914.568f, -326.21f, 66.1733f, 2.25147f},
     {913.064f, -395.773f, 60.1364f, 4.41568f},
-    {909.246f, -474.576f, 58.2067f, 0.226893f},
     {909.246f, -474.576f, 58.2901f, 0.226893f},
     {907.209f, -428.267f, 59.8065f, 1.8675f},
     {905.973f, -459.528f, 58.7594f, 1.37189f},
@@ -1050,7 +1047,6 @@ const float BG_AV_CreaturePos[AV_CPLACE_MAX][4] =
     {924.729f, -397.453f, 60.213f, 2.71695f},
     {902.195f, -475.891f, 58.312f, 1.39626f},
     {897.464f, -338.758f, 68.1715f, 2.94961f},
-    {884.237f, -407.597f, 61.566f, 0.820305f},
     {882.517f, -344.111f, 66.7887f, 3.46962f},
     {881.437f, -400.254f, 61.2028f, 0.263427f},
     {880.156f, -400.678f, 61.3113f, 3.41373f},
@@ -1347,7 +1343,6 @@ const float BG_AV_StaticCreaturePos[AV_STATICCPLACE_MAX][5] =
     {265.838f, -315.846f, -16.5429f, 3.15917f, 11 }, //10986 - Snowblind Harpy
     {426.485f, -51.1927f, -5.66286f, 1.60347f, 11 }, //10986 - Snowblind Harpy
     {452.044f, -33.9594f, -0.044651f, 2.72815f, 11 }, //10986 - Snowblind Harpy
-    {266.032f, -315.639f, -16.5429f, 4.67962f, 11 }, //10986 - Snowblind Harpy
     {532.64f, -54.5863f, 20.7024f, 2.93215f, 11 }, //10986 - Snowblind Harpy
     {295.183f, -299.908f, -34.6123f, 0.135851f, 12 }, //10990 - Alterac Ram
     {421.08f, -225.006f, -23.73f, 0.166754f, 12 }, //10990 - Alterac Ram
@@ -1545,162 +1540,49 @@ enum BG_AV_States
     POINT_NEUTRAL              =  0,
     POINT_ASSAULTED            =  1,
     POINT_DESTROYED            =  2,
-    POINT_CONTROLED            =  3
-};
-
-enum BG_AV_WorldStates
-{
-    AV_Alliance_Score               = 3127,
-    AV_Horde_Score                  = 3128,
-    AV_SHOW_H_SCORE                 = 3133,
-    AV_SHOW_A_SCORE                 = 3134,
-
-    /*
-        //the comments behind the state shows which icon overlaps the other.. but is, until now, unused and maybe not a good solution (but give few performance (:)
-
-    // Graves
-
-        // Alliance
-        //Stormpike first aid station
-        AV_AID_A_C                      = 1325,
-        AV_AID_A_A                      = 1326,
-        AV_AID_H_C                      = 1327,
-        AV_AID_H_A                      = 1328,
-        //Stormpike Graveyard
-        AV_PIKEGRAVE_A_C                = 1333,
-        AV_PIKEGRAVE_A_A                = 1335,
-        AV_PIKEGRAVE_H_C                = 1334,
-        AV_PIKEGRAVE_H_A                = 1336,
-        //Stoneheart Grave
-        AV_STONEHEART_A_C               = 1302,
-        AV_STONEHEART_A_A               = 1304, //over hc
-        AV_STONEHEART_H_C               = 1301, //over ac
-        AV_STONEHEART_H_A               = 1303, //over aa
-        //Neutral
-        //Snowfall Grave
-    */
-    AV_SNOWFALL_N                   = 1966, //over aa
-    /*
-        AV_SNOWFALL_A_C                 = 1341, //over hc
-        AV_SNOWFALL_A_A                 = 1343, //over ha
-        AV_SNOWFALL_H_C                 = 1342,
-        AV_SNOWFALL_H_A                 = 1344, //over ac
-        //Horde
-        //Iceblood grave
-        AV_ICEBLOOD_A_C                 = 1346, //over hc
-        AV_ICEBLOOD_A_A                 = 1348, //over ac
-        AV_ICEBLOOD_H_C                 = 1347,
-        AV_ICEBLOOD_H_A                 = 1349, //over aa
-        //Frostwolf Grave
-        AV_FROSTWOLF_A_C                = 1337, //over hc
-        AV_FROSTWOLF_A_A                = 1339, //over ac
-        AV_FROSTWOLF_H_C                = 1338,
-        AV_FROSTWOLF_H_A                = 1340, //over aa
-        //Frostwolf Hut
-        AV_FROSTWOLFHUT_A_C             = 1329, //over hc
-        AV_FROSTWOLFHUT_A_A             = 1331, //over ha
-        AV_FROSTWOLFHUT_H_C             = 1330,
-        AV_FROSTWOLFHUT_H_A             = 1332, //over ac
-
-    //Towers
-        //Alliance
-        //Dunbaldar South Bunker
-        AV_DUNS_CONTROLLED              = 1361,
-        AV_DUNS_DESTROYED               = 1370,
-        AV_DUNS_ASSAULTED               = 1378,
-        //Dunbaldar North Bunker
-        AV_DUNN_CONTROLLED              = 1362,
-        AV_DUNN_DESTROYED               = 1371,
-        AV_DUNN_ASSAULTED               = 1379,
-        //Icewing Bunker
-        AV_ICEWING_CONTROLLED           = 1363,
-        AV_ICEWING_DESTROYED            = 1372,
-        AV_ICEWING_ASSAULTED            = 1380,
-        //Stoneheart Bunker
-        AV_STONEH_CONTROLLED            = 1364,
-        AV_STONEH_DESTROYED             = 1373,
-        AV_STONEH_ASSAULTED             = 1381,
-        //Horde
-        //Iceblood Tower
-        AV_ICEBLOOD_CONTROLLED          = 1385,
-        AV_ICEBLOOD_DESTROYED           = 1368,
-        AV_ICEBLOOD_ASSAULTED           = 1390,
-        //Tower Point
-        AV_TOWERPOINT_CONTROLLED        = 1384,
-        AV_TOWERPOINT_DESTROYED         = 1367, //goes over controlled
-        AV_TOWERPOINT_ASSAULTED         = 1389, //goes over destroyed
-        //Frostwolf West
-        AV_FROSTWOLFW_CONTROLLED        = 1382,
-        AV_FROSTWOLFW_DESTROYED         = 1365, //over controlled
-        AV_FROSTWOLFW_ASSAULTED         = 1387, //over destroyed
-        //Frostwolf East
-        AV_FROSTWOLFE_CONTROLLED        = 1383,
-        AV_FROSTWOLFE_DESTROYED         = 1366,
-        AV_FROSTWOLFE_ASSAULTED         = 1388,
-
-    //mines
-
-        AV_N_MINE_N              = 1360,
-        AV_N_MINE_A              = 1358,
-        AV_N_MINE_H              = 1359,
-
-        AV_S_MINE_N                     = 1357,
-        AV_S_MINE_A                     = 1355,
-        AV_S_MINE_H                     = 1356,
-
-    //towers assaulted by own team (unused)
-        AV_STONEH_UNUSED                = 1377,
-        AV_ICEWING_UNUSED               = 1376,
-        AV_DUNS_UNUSED                  = 1375,
-        AV_DUNN_UNUSED                  = 1374,
-
-        AV_ICEBLOOD_UNUSED              = 1395,
-        AV_TOWERPOINT_UNUSED            = 1394,
-        AV_FROSTWOLFE_UNUSED            = 1393,
-        AV_FROSTWOLFW_UNUSED            = 1392
-    */
+    POINT_CONTROLLED            =  3
 };
 
 //alliance_control neutral_control horde_control
 const uint32 BG_AV_MineWorldStates[2][3] =
 {
-    {1358, 1360, 1359},
-    {1355, 1357, 1356}
+    {WORLD_STATE_BATTLEGROUND_AV_N_MINE_A, WORLD_STATE_BATTLEGROUND_AV_N_MINE_N, WORLD_STATE_BATTLEGROUND_AV_N_MINE_H},
+    {WORLD_STATE_BATTLEGROUND_AV_S_MINE_A, WORLD_STATE_BATTLEGROUND_AV_S_MINE_N, WORLD_STATE_BATTLEGROUND_AV_S_MINE_H}
 };
 
 //alliance_control alliance_assault h_control h_assault
 const uint32 BG_AV_NodeWorldStates[16][4] =
 {
     //Stormpike first aid station
-    {1325, 1326, 1327, 1328},
+    {WORLD_STATE_BATTLEGROUND_AV_AID_A_C, WORLD_STATE_BATTLEGROUND_AV_AID_A_A, WORLD_STATE_BATTLEGROUND_AV_AID_H_C, WORLD_STATE_BATTLEGROUND_AV_AID_H_A},
     //Stormpike Graveyard
-    {1333, 1335, 1334, 1336},
+    {WORLD_STATE_BATTLEGROUND_AV_PIKEGRAVE_A_C, WORLD_STATE_BATTLEGROUND_AV_PIKEGRAVE_A_A, WORLD_STATE_BATTLEGROUND_AV_PIKEGRAVE_H_C, WORLD_STATE_BATTLEGROUND_AV_PIKEGRAVE_H_A},
     //Stoneheart Grave
-    {1302, 1304, 1301, 1303},
+    {WORLD_STATE_BATTLEGROUND_AV_STONEHEART_A_C, WORLD_STATE_BATTLEGROUND_AV_STONEHEART_A_A, WORLD_STATE_BATTLEGROUND_AV_STONEHEART_H_C, WORLD_STATE_BATTLEGROUND_AV_STONEHEART_H_A},
     //Snowfall Grave
-    {1341, 1343, 1342, 1344},
+    {WORLD_STATE_BATTLEGROUND_AV_SNOWFALL_A_C, WORLD_STATE_BATTLEGROUND_AV_SNOWFALL_A_A, WORLD_STATE_BATTLEGROUND_AV_SNOWFALL_H_C, WORLD_STATE_BATTLEGROUND_AV_SNOWFALL_H_A},
     //Iceblood grave
-    {1346, 1348, 1347, 1349},
+    {WORLD_STATE_BATTLEGROUND_AV_ICEBLOOD_A_C, WORLD_STATE_BATTLEGROUND_AV_ICEBLOOD_A_A, WORLD_STATE_BATTLEGROUND_AV_ICEBLOOD_H_C, WORLD_STATE_BATTLEGROUND_AV_ICEBLOOD_H_A},
     //Frostwolf Grave
-    {1337, 1339, 1338, 1340},
+    {WORLD_STATE_BATTLEGROUND_AV_FROSTWOLF_A_C, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLF_A_A, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLF_H_C, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLF_H_A},
     //Frostwolf Hut
-    {1329, 1331, 1330, 1332},
+    {WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFHUT_A_C, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFHUT_A_A, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFHUT_H_C, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFHUT_H_A},
     //Dunbaldar South Bunker
-    {1361, 1375, 1370, 1378},
+    {WORLD_STATE_BATTLEGROUND_AV_DUNS_CONTROLLED, WORLD_STATE_BATTLEGROUND_AV_DUNS_UNUSED, WORLD_STATE_BATTLEGROUND_AV_DUNS_DESTROYED, WORLD_STATE_BATTLEGROUND_AV_DUNS_ASSAULTED},
     //Dunbaldar North Bunker
-    {1362, 1374, 1371, 1379},
+    {WORLD_STATE_BATTLEGROUND_AV_DUNN_CONTROLLED, WORLD_STATE_BATTLEGROUND_AV_DUNN_UNUSED, WORLD_STATE_BATTLEGROUND_AV_DUNN_DESTROYED, WORLD_STATE_BATTLEGROUND_AV_DUNN_ASSAULTED},
     //Icewing Bunker
-    {1363, 1376, 1372, 1380},
+    {WORLD_STATE_BATTLEGROUND_AV_ICEWING_CONTROLLED, WORLD_STATE_BATTLEGROUND_AV_ICEWING_UNUSED, WORLD_STATE_BATTLEGROUND_AV_ICEWING_DESTROYED, WORLD_STATE_BATTLEGROUND_AV_ICEWING_ASSAULTED},
     //Stoneheart Bunker
-    {1364, 1377, 1373, 1381},
+    {WORLD_STATE_BATTLEGROUND_AV_STONEH_CONTROLLED, WORLD_STATE_BATTLEGROUND_AV_STONEH_UNUSED, WORLD_STATE_BATTLEGROUND_AV_STONEH_DESTROYED, WORLD_STATE_BATTLEGROUND_AV_STONEH_ASSAULTED},
     //Iceblood Tower
-    {1368, 1390, 1385, 1395},
+    {WORLD_STATE_BATTLEGROUND_AV_ICEBLOOD_DESTROYED, WORLD_STATE_BATTLEGROUND_AV_ICEBLOOD_ASSAULTED, WORLD_STATE_BATTLEGROUND_AV_ICEBLOOD_CONTROLLED, WORLD_STATE_BATTLEGROUND_AV_ICEBLOOD_UNUSED},
     //Tower Point
-    {1367, 1389, 1384, 1394},
+    {WORLD_STATE_BATTLEGROUND_AV_TOWERPOINT_DESTROYED, WORLD_STATE_BATTLEGROUND_AV_TOWERPOINT_ASSAULTED, WORLD_STATE_BATTLEGROUND_AV_TOWERPOINT_CONTROLLED, WORLD_STATE_BATTLEGROUND_AV_TOWERPOINT_UNUSED},
     //Frostwolf East
-    {1366, 1388, 1383, 1393},
+    {WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFE_DESTROYED, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFE_ASSAULTED, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFE_CONTROLLED, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFE_UNUSED},
     //Frostwolf West
-    {1365, 1387, 1382, 1392},
+    {WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFW_DESTROYED, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFW_ASSAULTED, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFW_CONTROLLED, WORLD_STATE_BATTLEGROUND_AV_FROSTWOLFW_UNUSED},
 };
 
 enum BG_AV_QuestIds
@@ -1739,50 +1621,50 @@ enum BG_AV_Objectives
 
 enum BG_AV_HERALD
 {
-    AV_TEXT_A_HERALD_STORMPIKE_GRAVEYARD_TAKEN  = 1,
-    AV_TEXT_A_HERALD_STORMPIKE_GRAVEYARD_ATTACK = 2,
-    AV_TEXT_H_HERALD_STORMPIKE_GRAVEYARD_TAKEN  = 3,
-    AV_TEXT_H_HERALD_STORMPIKE_GRAVEYARD_ATTACK = 4,
-    AV_TEXT_A_HERALD_SNOWFALL_GRAVEYARD_TAKEN   = 5,
-    AV_TEXT_A_HERALD_SNOWFALL_GRAVEYARD_ATTACK  = 6,
-    AV_TEXT_H_HERALD_SNOWFALL_GRAVEYARD_TAKEN   = 7,
-    AV_TEXT_H_HERALD_SNOWFALL_GRAVEYARD_ATTACK  = 8,
-    AV_TEXT_A_HERALD_FROSTWOLF_GRAVEYARD_TAKEN  = 9,
-    AV_TEXT_A_HERALD_FROSTWOLF_GRAVEYARD_ATTACK = 10,
-    AV_TEXT_H_HERALD_FROSTWOLF_GRAVEYARD_TAKEN  = 11,
-    AV_TEXT_H_HERALD_FROSTWOLF_GRAVEYARD_ATTACK = 12,
-    AV_TEXT_H_HERALD_DUN_BALDAR_SOUTH_ATTACK    = 13,
-    AV_TEXT_H_HERALD_DUN_BALDAR_SOUTH_TAKEN     = 14,
-    AV_TEXT_A_HERALD_DUN_BALDAR_SOUTH_ATTACK    = 15,
-    AV_TEXT_A_HERALD_DUN_BALDAR_SOUTH_TAKEN     = 16,
-    AV_TEXT_H_HERALD_DUN_BALDAR_NORTH_ATTACK    = 17,
-    AV_TEXT_H_HERALD_DUN_BALDAR_NORTH_TAKEN     = 18,
-    AV_TEXT_A_HERALD_DUN_BALDAR_NORTH_ATTACK    = 19,
-    AV_TEXT_A_HERALD_DUN_BALDAR_NORTH_TAKEN     = 20,
-    AV_TEXT_H_HERALD_ICEWING_BUNKER_ATTACK      = 21,
-    AV_TEXT_H_HERALD_ICEWING_BUNKER_TAKEN       = 22,
-    AV_TEXT_A_HERALD_ICEWING_BUNKER_ATTACK      = 23,
-    AV_TEXT_A_HERALD_ICEWING_BUNKER_TAKEN       = 24,
-    AV_TEXT_H_HERALD_STONEHEARTH_BUNKER_ATTACK  = 25,
-    AV_TEXT_H_HERALD_STONEHEARTH_BUNKER_TAKEN   = 26,
-    AV_TEXT_A_HERALD_STONEHEARTH_BUNKER_ATTACK  = 27,
-    AV_TEXT_A_HERALD_STONEHEARTH_BUNKER_TAKEN   = 28,
-    AV_TEXT_H_HERALD_WEST_FROSTWOLF_TOWER_ATTACK = 29,
-    AV_TEXT_H_HERALD_WEST_FROSTWOLF_TOWER_TAKEN  = 30,
-    AV_TEXT_A_HERALD_WEST_FROSTWOLF_TOWER_ATTACK = 31,
-    AV_TEXT_A_HERALD_WEST_FROSTWOLF_TOWER_TAKEN  = 32,
-    AV_TEXT_H_HERALD_EAST_FROSTWOLF_TOWER_ATTACK = 33,
-    AV_TEXT_H_HERALD_EAST_FROSTWOLF_TOWER_TAKEN  = 34,
-    AV_TEXT_A_HERALD_EAST_FROSTWOLF_TOWER_ATTACK = 35,
-    AV_TEXT_A_HERALD_EAST_FROSTWOLF_TOWER_TAKEN  = 36,
-    AV_TEXT_H_HERALD_TOWER_POINT_ATTACK          = 37,
-    AV_TEXT_H_HERALD_TOWER_POINT_TAKEN           = 38,
-    AV_TEXT_A_HERALD_TOWER_POINT_ATTACK          = 39,
-    AV_TEXT_A_HERALD_TOWER_POINT_TAKEN           = 40,
-    AV_TEXT_H_HERALD_ICEBLOOD_BUNKER_ATTACK      = 41,
-    AV_TEXT_H_HERALD_ICEBLOOD_BUNKER_TAKEN       = 42,
-    AV_TEXT_A_HERALD_ICEBLOOD_TOWER_ATTACK       = 43,
-    AV_TEXT_A_HERALD_ICEBLOOD_TOWER_TAKEN        = 44,
+    AV_TEXT_A_HERALD_STORMPIKE_GRAVEYARD_TAKEN    = 1,
+    AV_TEXT_A_HERALD_STORMPIKE_GRAVEYARD_ATTACK   = 2,
+    AV_TEXT_H_HERALD_STORMPIKE_GRAVEYARD_TAKEN    = 3,
+    AV_TEXT_H_HERALD_STORMPIKE_GRAVEYARD_ATTACK   = 4,
+    AV_TEXT_A_HERALD_SNOWFALL_GRAVEYARD_TAKEN     = 5,
+    AV_TEXT_A_HERALD_SNOWFALL_GRAVEYARD_ATTACK    = 6,
+    AV_TEXT_H_HERALD_SNOWFALL_GRAVEYARD_TAKEN     = 7,
+    AV_TEXT_H_HERALD_SNOWFALL_GRAVEYARD_ATTACK    = 8,
+    AV_TEXT_A_HERALD_FROSTWOLF_GRAVEYARD_TAKEN    = 9,
+    AV_TEXT_A_HERALD_FROSTWOLF_GRAVEYARD_ATTACK   = 10,
+    AV_TEXT_H_HERALD_FROSTWOLF_GRAVEYARD_TAKEN    = 11,
+    AV_TEXT_H_HERALD_FROSTWOLF_GRAVEYARD_ATTACK   = 12,
+    AV_TEXT_H_HERALD_DUN_BALDAR_SOUTH_ATTACK      = 13,
+    AV_TEXT_H_HERALD_DUN_BALDAR_SOUTH_TAKEN       = 14,
+    AV_TEXT_A_HERALD_DUN_BALDAR_SOUTH_ATTACK      = 15,
+    AV_TEXT_A_HERALD_DUN_BALDAR_SOUTH_TAKEN       = 16,
+    AV_TEXT_H_HERALD_DUN_BALDAR_NORTH_ATTACK      = 17,
+    AV_TEXT_H_HERALD_DUN_BALDAR_NORTH_TAKEN       = 18,
+    AV_TEXT_A_HERALD_DUN_BALDAR_NORTH_ATTACK      = 19,
+    AV_TEXT_A_HERALD_DUN_BALDAR_NORTH_TAKEN       = 20,
+    AV_TEXT_H_HERALD_ICEWING_BUNKER_ATTACK        = 21,
+    AV_TEXT_H_HERALD_ICEWING_BUNKER_TAKEN         = 22,
+    AV_TEXT_A_HERALD_ICEWING_BUNKER_ATTACK        = 23,
+    AV_TEXT_A_HERALD_ICEWING_BUNKER_TAKEN         = 24,
+    AV_TEXT_H_HERALD_STONEHEARTH_BUNKER_ATTACK    = 25,
+    AV_TEXT_H_HERALD_STONEHEARTH_BUNKER_TAKEN     = 26,
+    AV_TEXT_A_HERALD_STONEHEARTH_BUNKER_ATTACK    = 27,
+    AV_TEXT_A_HERALD_STONEHEARTH_BUNKER_TAKEN     = 28,
+    AV_TEXT_H_HERALD_WEST_FROSTWOLF_TOWER_ATTACK  = 29,
+    AV_TEXT_H_HERALD_WEST_FROSTWOLF_TOWER_TAKEN   = 30,
+    AV_TEXT_A_HERALD_WEST_FROSTWOLF_TOWER_ATTACK  = 31,
+    AV_TEXT_A_HERALD_WEST_FROSTWOLF_TOWER_TAKEN   = 32,
+    AV_TEXT_H_HERALD_EAST_FROSTWOLF_TOWER_ATTACK  = 33,
+    AV_TEXT_H_HERALD_EAST_FROSTWOLF_TOWER_TAKEN   = 34,
+    AV_TEXT_A_HERALD_EAST_FROSTWOLF_TOWER_ATTACK  = 35,
+    AV_TEXT_A_HERALD_EAST_FROSTWOLF_TOWER_TAKEN   = 36,
+    AV_TEXT_H_HERALD_TOWER_POINT_ATTACK           = 37,
+    AV_TEXT_H_HERALD_TOWER_POINT_TAKEN            = 38,
+    AV_TEXT_A_HERALD_TOWER_POINT_ATTACK           = 39,
+    AV_TEXT_A_HERALD_TOWER_POINT_TAKEN            = 40,
+    AV_TEXT_H_HERALD_ICEBLOOD_TOWER_ATTACK        = 41,
+    AV_TEXT_H_HERALD_ICEBLOOD_TOWER_TAKEN         = 42,
+    AV_TEXT_A_HERALD_ICEBLOOD_TOWER_ATTACK        = 43,
+    AV_TEXT_A_HERALD_ICEBLOOD_TOWER_TAKEN         = 44,
     AV_TEXT_H_HERALD_STORMPIKE_AID_STATION_TAKEN  = 45,
     AV_TEXT_H_HERALD_STORMPIKE_AID_STATION_ATTACK = 46,
     AV_TEXT_A_HERALD_STORMPIKE_AID_STATION_TAKEN  = 47,
@@ -1825,6 +1707,12 @@ inline BG_AV_Nodes& operator++(BG_AV_Nodes& i) { return i = BG_AV_Nodes(i + 1); 
 struct BattlegroundAVScore final : public BattlegroundScore
 {
     friend class BattlegroundAV;
+
+    [[nodiscard]] uint32 GetGraveyardsAssaulted() const { return GraveyardsAssaulted; }
+    [[nodiscard]] uint32 GetGraveyardsDefended() const { return GraveyardsDefended; }
+    [[nodiscard]] uint32 GetTowersAssaulted() const { return TowersAssaulted; }
+    [[nodiscard]] uint32 GetTowersDefended() const { return TowersDefended; }
+    [[nodiscard]] uint32 GetMinesCaptured() const { return MinesCaptured; }
 
 protected:
     explicit BattlegroundAVScore(ObjectGuid playerGuid) : BattlegroundScore(playerGuid) { }
@@ -1908,6 +1796,14 @@ public:
 
     TeamId GetPrematureWinner() override;
 
+    [[nodiscard]] BG_AV_NodeInfo const& GetAVNodeInfo(uint32 node) const
+    {
+        ASSERT(node < BG_AV_NODES_MAX);
+        return m_Nodes[node];
+    }
+    [[nodiscard]] bool IsCaptainAlive(uint8 index) const { return index < PVP_TEAMS_COUNT && m_CaptainAlive[index]; }
+    [[nodiscard]] TeamId GetMineOwner(uint8 index) const { return index < PVP_TEAMS_COUNT ? m_Mine_Owner[index] : TEAM_NEUTRAL; }
+
 private:
     void PostUpdateImpl(uint32 diff) override;
 
@@ -1955,6 +1851,15 @@ private:
     uint32 m_Mine_Reclaim_Timer[2] {};
     uint32 m_CaptainBuffTimer[2] {};
     bool m_CaptainAlive[2] {};
+
+    uint32 _reputationTower = 0; // 12, 18
+    uint32 _reputationCaptain = 0; // 125, 185
+    uint32 _reputationBoss = 0; // 350, 525
+    uint32 _reputationPerOwnedGraveyard = 0; // 12, 18
+    uint32 _reputationSurvivingCaptain = 0; // 125, 175
+    uint32 _reputationSurvivingTower = 0; // 12, 18
+    uint32 _reputationPerOwnedMine = 0; // 24, 36
+    float _avReputationRate;
 
     bool m_IsInformedNearVictory[2] {};
 };

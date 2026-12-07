@@ -1,14 +1,14 @@
 /*
  * This file is part of the AzerothCore Project. See AUTHORS file for Copyright information
  *
- * This program is free software; you can redistribute it and/or modify it
- * under the terms of the GNU Affero General Public License as published by the
- * Free Software Foundation; either version 3 of the License, or (at your
- * option) any later version.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful, but WITHOUT
  * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
  * more details.
  *
  * You should have received a copy of the GNU General Public License along
@@ -51,36 +51,32 @@ public:
         return GetCullingOfStratholmeAI<boss_infinite_corruptorAI>(creature);
     }
 
-    struct boss_infinite_corruptorAI : public ScriptedAI
+    struct boss_infinite_corruptorAI : public BossAI
     {
-        boss_infinite_corruptorAI(Creature* c) : ScriptedAI(c), summons(me)
+        boss_infinite_corruptorAI(Creature* creature) : BossAI(creature, BOSS_INFINITE_CORRUPTOR)
         {
         }
 
-        EventMap events;
-        SummonList summons;
         uint32 beamTimer;
 
         void Reset() override
         {
-            events.Reset();
-            summons.DespawnAll();
-            if (InstanceScript* pInstance = me->GetInstanceScript())
-                if (pInstance->GetData(DATA_GUARDIANTIME_EVENT) == 0)
-                    me->DespawnOrUnsummon(500);
+            _Reset();
+            if (instance->GetData(DATA_GUARDIANTIME_EVENT) == 0)
+                me->DespawnOrUnsummon(500ms);
 
             me->SummonCreature(NPC_TIME_RIFT, 2337.6f, 1270.0f, 132.95f, 2.79f);
             me->SummonCreature(NPC_GUARDIAN_OF_TIME, 2319.3f, 1267.7f, 132.8f, 1.0f);
             beamTimer = 1;
         }
 
-        void JustSummoned(Creature* cr) override { summons.Summon(cr); }
-
         void JustEngagedWith(Unit* /*who*/) override
         {
+            // Optional boss off the escort route: skip _JustEngagedWith so its zone combat pulse doesn't pull players still on the event
+            instance->SetBossState(BOSS_INFINITE_CORRUPTOR, IN_PROGRESS);
             me->InterruptNonMeleeSpells(false);
-            events.ScheduleEvent(EVENT_SPELL_VOID_STRIKE, 8000);
-            events.ScheduleEvent(EVENT_SPELL_CORRUPTING_BLIGHT, 12000);
+            events.ScheduleEvent(EVENT_SPELL_VOID_STRIKE, 8s);
+            events.ScheduleEvent(EVENT_SPELL_CORRUPTING_BLIGHT, 12s);
             Talk(SAY_AGGRO);
         }
 
@@ -93,22 +89,21 @@ public:
                 {
                     if (cr->GetEntry() == NPC_TIME_RIFT)
                     {
-                        cr->DespawnOrUnsummon(1000);
+                        cr->DespawnOrUnsummon(1s);
                     }
                     else
                     {
-                        cr->DespawnOrUnsummon(5000);
+                        cr->DespawnOrUnsummon(5s);
                         cr->RemoveAllAuras();
                         cr->AI()->Talk(SAY_THANKS);
                     }
                 }
             }
 
-            if (InstanceScript* pInstance = me->GetInstanceScript())
-            {
-                pInstance->SetData(DATA_SHOW_INFINITE_TIMER, 0);
-                pInstance->DoRemoveAurasDueToSpellOnPlayers(SPELL_CORRUPTING_BLIGHT);
-            }
+            // Not _JustDied: it despawns the summons right away, cutting the Guardian's thanks and the delayed despawns above
+            instance->SetBossState(BOSS_INFINITE_CORRUPTOR, DONE);
+            instance->SetData(DATA_SHOW_INFINITE_TIMER, 0);
+            instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_CORRUPTING_BLIGHT);
         }
 
         void DoAction(int32 param) override
@@ -119,8 +114,9 @@ public:
             if (param == ACTION_RUN_OUT_OF_TIME)
             {
                 Talk(SAY_FAIL);
+                instance->SetBossState(BOSS_INFINITE_CORRUPTOR, FAIL);
                 summons.DespawnAll();
-                me->DespawnOrUnsummon(500);
+                me->DespawnOrUnsummon(500ms);
             }
         }
 
@@ -147,12 +143,12 @@ public:
             {
                 case EVENT_SPELL_VOID_STRIKE:
                     me->CastSpell(me->GetVictim(), SPELL_VOID_STRIKE, false);
-                    events.RepeatEvent(8000);
+                    events.Repeat(8s);
                     break;
                 case EVENT_SPELL_CORRUPTING_BLIGHT:
                     if (Unit* target = SelectTarget(SelectTargetMethod::Random, 0, 50.0f, true))
                         me->CastSpell(target, SPELL_CORRUPTING_BLIGHT, false);
-                    events.RepeatEvent(12000);
+                    events.Repeat(12s);
                     break;
             }
 

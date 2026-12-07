@@ -1,14 +1,14 @@
 /*
  * This file is part of the AzerothCore Project. See AUTHORS file for Copyright information
  *
- * This program is free software; you can redistribute it and/or modify it
- * under the terms of the GNU Affero General Public License as published by the
- * Free Software Foundation; either version 3 of the License, or (at your
- * option) any later version.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful, but WITHOUT
  * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
  * more details.
  *
  * You should have received a copy of the GNU General Public License along
@@ -21,6 +21,8 @@
 #include "Battlefield.h"
 #include "Log.h"
 #include "World.h"
+#include "WorldState.h"
+#include "WorldStateDefines.h"
 #include "WorldStatePackets.h"
 
 class Group;
@@ -30,15 +32,14 @@ class WintergraspCapturePoint;
 struct BfWGGameObjectBuilding;
 struct WGWorkshop;
 
-typedef std::set<GameObject*> GameObjectSet;
-typedef std::set<BfWGGameObjectBuilding*> GameObjectBuilding;
-typedef std::set<WGWorkshop*> Workshop;
-typedef std::set<Group*> GroupSet;
-//typedef std::set<WintergraspCapturePoint *> CapturePointSet; unused ?
+using GameObjectSet = std::set<GameObject*>;
+using GameObjectBuilding = std::set<BfWGGameObjectBuilding*>;
+using Workshop = std::set<WGWorkshop*>;
+using GroupSet = std::set<Group*>;
 
-uint32 const VehNumWorldState[2] = { 3680, 3490 };
-uint32 const MaxVehNumWorldState[2] = { 3681, 3491 };
-uint32 const ClockWorldState[2] = { 3781, 4354 };
+uint32 const VehNumWorldState[2] = { WORLD_STATE_BATTLEFIELD_WG_VEHICLE_A, WORLD_STATE_BATTLEFIELD_WG_VEHICLE_H };
+uint32 const MaxVehNumWorldState[2] = { WORLD_STATE_BATTLEFIELD_WG_MAX_VEHICLE_A, WORLD_STATE_BATTLEFIELD_WG_MAX_VEHICLE_H };
+uint32 const ClockWorldState[2] = { WORLD_STATE_BATTLEFIELD_WG_CLOCK, WORLD_STATE_BATTLEFIELD_WG_CLOCK_TEXTS };
 uint32 const WintergraspFaction[3] = { 1, 2, 35 };
 float const WintergraspStalkerPos[4]    = { 4948.985f, 2937.789f, 550.5172f, 1.815142f };
 
@@ -99,34 +100,6 @@ enum WintergraspData
     BATTLEFIELD_WG_DATA_MAX,
 };
 
-enum WintergraspWorldStates
-{
-    BATTLEFIELD_WG_WORLD_STATE_VEHICLE_H         = 3490,
-    BATTLEFIELD_WG_WORLD_STATE_MAX_VEHICLE_H     = 3491,
-    BATTLEFIELD_WG_WORLD_STATE_VEHICLE_A         = 3680,
-    BATTLEFIELD_WG_WORLD_STATE_MAX_VEHICLE_A     = 3681,
-    BATTLEFIELD_WG_WORLD_STATE_ACTIVE            = 3801,
-    BATTLEFIELD_WG_WORLD_STATE_DEFENDER          = 3802,
-    BATTLEFIELD_WG_WORLD_STATE_ATTACKER          = 3803,
-    BATTLEFIELD_WG_WORLD_STATE_SHOW_WORLDSTATE   = 3710,
-    BATTLEFIELD_WG_WORLD_STATE_CONTROL           = 3804, // Shows on the map who controls WG
-    BATTLEFIELD_WG_WORLD_STATE_ICON_ACTIVE       = 4375, // Activates "ice" icon
-};
-
-enum WintergraspAreaIds
-{
-    BATTLEFIELD_WG_ZONEID           = 4197,             // Wintergrasp
-    BATTLEFIELD_WG_MAPID            = 571,              // Northrend
-
-    AREA_WINTERGRASP_FORTRESS       = 4575,
-    AREA_THE_SUNKEN_RING            = 4538,
-    AREA_THE_BROKEN_TEMPLE          = 4539,
-    AREA_WESTPARK_WORKSHOP          = 4611,
-    AREA_EASTPARK_WORKSHOP          = 4612,
-    AREA_WINTERGRASP                = 4197,
-    AREA_THE_CHILLED_QUAGMIRE       = 4589,
-};
-
 /*#########################
  *####### Graveyards ######
  *#########################*/
@@ -136,10 +109,10 @@ class BfGraveyardWG : public BfGraveyard
 public:
     BfGraveyardWG(BattlefieldWG* Bf);
 
-    void SetTextId(uint32 textid) { m_GossipTextId = textid; }
-    uint32 GetTextId() { return m_GossipTextId; }
+    void SetTextId(uint32 textid) { GossipTextId = textid; }
+    uint32 GetTextId() const { return GossipTextId; }
 protected:
-    uint32 m_GossipTextId;
+    uint32 GossipTextId;
 };
 
 enum WGGraveyardId
@@ -262,13 +235,13 @@ class WintergraspCapturePoint : public BfCapturePoint
 public:
     WintergraspCapturePoint(BattlefieldWG* battlefield, TeamId teamInControl);
 
-    void LinkToWorkshop(WGWorkshop* workshop) { m_Workshop = workshop; }
+    void LinkToWorkshop(WGWorkshop* workshop) { LinkedWorkshop = workshop; }
 
     void ChangeTeam(TeamId oldteam) override;
-    TeamId GetTeam() const { return m_team; }
+    TeamId GetTeam() const { return Team; }
 
 protected:
-    WGWorkshop* m_Workshop;
+    WGWorkshop* LinkedWorkshop;
 };
 
 /* ######################### *
@@ -389,16 +362,16 @@ public:
     bool SetupBattlefield() override;
 
     /// Return pointer to relic object
-    GameObject* GetRelic() { return GetGameObject(m_titansRelic); }
+    GameObject* GetRelic() { return GetGameObject(TitansRelic); }
 
     /// Define relic object
-    //void SetRelic(GameObject* relic) { m_titansRelic = relic; }
+    //void SetRelic(GameObject* relic) { TitansRelic = relic; }
 
     /// Check if players can interact with the relic (Only if the last door has been broken)
-    bool CanInteractWithRelic() { return m_isRelicInteractible; }
+    bool CanInteractWithRelic() { return IsRelicInteractible; }
 
     /// Define if player can interact with the relic
-    void SetRelicInteractible(bool allow) { m_isRelicInteractible = allow; }
+    void SetRelicInteractible(bool allow) { IsRelicInteractible = allow; }
 
     /// Vehicle world states update
     void UpdateCounterVehicle(bool init);
@@ -427,7 +400,13 @@ public:
     uint8 GetSpiritGraveyardId(uint32 areaId) const;
     uint32 GetAreaByGraveyardId(uint8 gId) const;
 
+    // Move ghosts off a graveyard their team just lost, and queue them to resurrect at the new one.
+    void RelocateDeadPlayers(uint8 graveyardId, TeamId losingTeam);
+
     uint32 GetData(uint32 data) const override;
+
+    // True iff the most recent battle ended with the keep captured (attacker win).
+    [[nodiscard]] bool IsLastBattleAttackerVictory() const { return LastBattleAttackerVictory; }
 
     bool IsKeepNpc(uint32 entry)
     {
@@ -460,25 +439,25 @@ public:
         return false;
     }
 protected:
-    bool m_isRelicInteractible;
+    bool IsRelicInteractible;
 
     Workshop WorkshopsList;
 
     GameObjectSet DefenderPortalList;
-    GameObjectSet m_KeepGameObject[2];
+    GameObjectSet KeepGameObject[2];
     GameObjectBuilding BuildingsInZone;
 
-    GuidUnorderedSet m_vehicles[2];
+    GuidUnorderedSet Vehicles[2];
     GuidUnorderedSet CanonList;
     GuidUnorderedSet KeepCreature[2];
     GuidUnorderedSet OutsideCreature[2];
-    GuidUnorderedSet m_updateTenacityList;
+    GuidUnorderedSet UpdateTenacityList;
 
-    int32 m_tenacityStack;
-    uint32 m_tenacityUpdateTimer;
-    uint32 m_saveTimer;
+    int32 TenacityStack;
 
-    ObjectGuid m_titansRelic;
+    ObjectGuid TitansRelic;
+
+    bool LastBattleAttackerVictory{false};
 };
 
 uint8 const WG_MAX_OBJ = 32;
@@ -518,22 +497,8 @@ enum WintergraspWorkshopIds
     BATTLEFIELD_WG_WORKSHOP_NW,
     BATTLEFIELD_WG_WORKSHOP_SE,
     BATTLEFIELD_WG_WORKSHOP_SW,
-    BATTLEFIELD_WG_WORKSHOP_KEEP_WEST,
     BATTLEFIELD_WG_WORKSHOP_KEEP_EAST,
-};
-
-enum WintergraspWorldstates
-{
-    WORLDSTATE_WORKSHOP_NE = 3701,
-    WORLDSTATE_WORKSHOP_NW = 3700,
-    WORLDSTATE_WORKSHOP_SE = 3703,
-    WORLDSTATE_WORKSHOP_SW = 3702,
-    WORLDSTATE_WORKSHOP_K_W = 3698,
-    WORLDSTATE_WORKSHOP_K_E = 3699,
-    WORLDSTATE_HORDE_KEEP_CAPTURED = 4022,
-    WORLDSTATE_HORDE_KEEP_DEFENDED = 4024,
-    WORLDSTATE_ALLIANCE_KEEP_CAPTURED = 4023,
-    WORLDSTATE_ALLIANCE_KEEP_DEFENDED = 4025,
+    BATTLEFIELD_WG_WORKSHOP_KEEP_WEST,
 };
 
 /// @todo: Handle this with creature_text ?
@@ -598,10 +563,7 @@ struct WintergraspObjectPositionData
     uint32 entryAlliance;
 };
 
-// *****************************************************
-// ************ Destructible (Wall,Tower..) ************
-// *****************************************************
-
+// Destructible buildings (walls, towers, etc.)
 struct WintergraspBuildingSpawnData
 {
     uint32 entry;
@@ -788,10 +750,7 @@ WintergraspTeleporterData const WGPortalDefenderData[WG_MAX_TELEPORTER] =
     { 192951, 5316.25f, 2977.04f, 408.539f, -0.820f },
 };
 
-// *********************************************************
-// **********Tower Element(GameObject,Creature)*************
-// *********************************************************
-
+// Tower elements (GameObjects and Creatures)
 struct WintergraspTowerData
 {
     uint32 towerEntry;                  // Gameobject id of tower
@@ -1062,15 +1021,14 @@ WintergraspTowerCannonData const TowerCannon[WG_MAX_TOWER_CANNON] =
     },
 };
 
-// *********************************************************
-// *****************WorkShop Data & Element*****************
-// *********************************************************
-
+// Workshop data and elements
 uint8 const WG_MAX_WORKSHOP = 6;
+
+// IDs below this are the capturable workshops (NE/NW/SE/SW) with graveyards.
+uint8 const WG_CAPTURE_WORKSHOP_COUNT = 4;
 
 struct WGWorkshopData
 {
-    uint8 id;
     uint32 worldstate;
     uint8 attackText;
     uint8 takenText;
@@ -1079,23 +1037,22 @@ struct WGWorkshopData
 WGWorkshopData const WorkshopsData[WG_MAX_WORKSHOP] =
 {
     // NE
-    {BATTLEFIELD_WG_WORKSHOP_NE, WORLDSTATE_WORKSHOP_NE, BATTLEFIELD_WG_TEXT_WORKSHOP_NE_ATTACK, BATTLEFIELD_WG_TEXT_WORKSHOP_NE_TAKEN},
+    {WORLD_STATE_BATTLEFIELD_WG_WORKSHOP_NE, BATTLEFIELD_WG_TEXT_WORKSHOP_NE_ATTACK, BATTLEFIELD_WG_TEXT_WORKSHOP_NE_TAKEN},
     // NW
-    {BATTLEFIELD_WG_WORKSHOP_NW, WORLDSTATE_WORKSHOP_NW, BATTLEFIELD_WG_TEXT_WORKSHOP_NW_ATTACK, BATTLEFIELD_WG_TEXT_WORKSHOP_NW_TAKEN},
+    {WORLD_STATE_BATTLEFIELD_WG_WORKSHOP_NW, BATTLEFIELD_WG_TEXT_WORKSHOP_NW_ATTACK, BATTLEFIELD_WG_TEXT_WORKSHOP_NW_TAKEN},
     // SE
-    {BATTLEFIELD_WG_WORKSHOP_SE, WORLDSTATE_WORKSHOP_SE, BATTLEFIELD_WG_TEXT_WORKSHOP_SE_ATTACK, BATTLEFIELD_WG_TEXT_WORKSHOP_SE_TAKEN},
+    {WORLD_STATE_BATTLEFIELD_WG_WORKSHOP_SE, BATTLEFIELD_WG_TEXT_WORKSHOP_SE_ATTACK, BATTLEFIELD_WG_TEXT_WORKSHOP_SE_TAKEN},
     // SW
-    {BATTLEFIELD_WG_WORKSHOP_SW, WORLDSTATE_WORKSHOP_SW, BATTLEFIELD_WG_TEXT_WORKSHOP_SW_ATTACK, BATTLEFIELD_WG_TEXT_WORKSHOP_SW_TAKEN},
-    // KEEP WEST - It can't be taken
-    {BATTLEFIELD_WG_WORKSHOP_KEEP_WEST, WORLDSTATE_WORKSHOP_K_W, 0, BATTLEFIELD_WG_TEXT_WORKSHOP_NE_TAKEN},
+    {WORLD_STATE_BATTLEFIELD_WG_WORKSHOP_SW, BATTLEFIELD_WG_TEXT_WORKSHOP_SW_ATTACK, BATTLEFIELD_WG_TEXT_WORKSHOP_SW_TAKEN},
     // KEEP EAST - It can't be taken
-    {BATTLEFIELD_WG_WORKSHOP_KEEP_EAST, WORLDSTATE_WORKSHOP_K_E, 0, BATTLEFIELD_WG_TEXT_WORKSHOP_NE_TAKEN}
+    {WORLD_STATE_BATTLEFIELD_WG_WORKSHOP_K_E, 0, BATTLEFIELD_WG_TEXT_WORKSHOP_NE_TAKEN},
+    // KEEP WEST - It can't be taken
+    {WORLD_STATE_BATTLEFIELD_WG_WORKSHOP_K_W, 0, BATTLEFIELD_WG_TEXT_WORKSHOP_NE_TAKEN}
 };
 
-// ********************************************************************
-// *         Structs using for Building,Graveyard,Workshop            *
-// ********************************************************************
-// Structure for different buildings that can be destroyed during battle
+// Structs for Building, Graveyard, and Workshop runtime objects
+
+// Buildings that can be destroyed during battle
 struct BfWGGameObjectBuilding
 {
     BfWGGameObjectBuilding(BattlefieldWG* WG)
@@ -1232,9 +1189,7 @@ struct BfWGGameObjectBuilding
     void Init(GameObject* gobj, uint32 type, uint32 worldstate, uint8 damageText, uint8 destroyText)
     {
         if (!gobj)
-        {
             return;
-        }
 
         // GameObject associated to object
         m_Build = gobj->GetGUID();
@@ -1265,24 +1220,21 @@ struct BfWGGameObjectBuilding
                 break;
         }
 
-        m_State = sWorld->getWorldState(m_WorldState);
-        if (gobj)
+        m_State = sWorldState->getWorldState(m_WorldState);
+        switch (m_State)
         {
-            switch (m_State)
-            {
-                case BATTLEFIELD_WG_OBJECTSTATE_ALLIANCE_INTACT:
-                case BATTLEFIELD_WG_OBJECTSTATE_HORDE_INTACT:
-                    gobj->SetDestructibleState(GO_DESTRUCTIBLE_REBUILDING, nullptr, true);
-                    break;
-                case BATTLEFIELD_WG_OBJECTSTATE_ALLIANCE_DESTROY:
-                case BATTLEFIELD_WG_OBJECTSTATE_HORDE_DESTROY:
-                    gobj->SetDestructibleState(GO_DESTRUCTIBLE_DESTROYED);
-                    break;
-                case BATTLEFIELD_WG_OBJECTSTATE_ALLIANCE_DAMAGE:
-                case BATTLEFIELD_WG_OBJECTSTATE_HORDE_DAMAGE:
-                    gobj->SetDestructibleState(GO_DESTRUCTIBLE_DAMAGED);
-                    break;
-            }
+            case BATTLEFIELD_WG_OBJECTSTATE_ALLIANCE_INTACT:
+            case BATTLEFIELD_WG_OBJECTSTATE_HORDE_INTACT:
+                gobj->SetDestructibleState(GO_DESTRUCTIBLE_REBUILDING, nullptr, true);
+                break;
+            case BATTLEFIELD_WG_OBJECTSTATE_ALLIANCE_DESTROY:
+            case BATTLEFIELD_WG_OBJECTSTATE_HORDE_DESTROY:
+                gobj->SetDestructibleState(GO_DESTRUCTIBLE_DESTROYED);
+                break;
+            case BATTLEFIELD_WG_OBJECTSTATE_ALLIANCE_DAMAGE:
+            case BATTLEFIELD_WG_OBJECTSTATE_HORDE_DAMAGE:
+                gobj->SetDestructibleState(GO_DESTRUCTIBLE_DAMAGED);
+                break;
         }
 
         int32 towerid = -1;
@@ -1445,7 +1397,7 @@ struct BfWGGameObjectBuilding
 
     void Save()
     {
-        sWorld->setWorldState(m_WorldState, m_State);
+        sWorldState->setWorldState(m_WorldState, m_State);
     }
 };
 
@@ -1462,7 +1414,7 @@ struct WGWorkshop
 
     WGWorkshop(BattlefieldWG* _bf, uint8 _workshopId)
     {
-        ASSERT(_bf || _workshopId < WG_MAX_WORKSHOP);
+        ASSERT(_bf && _workshopId < WG_MAX_WORKSHOP);
 
         bf = _bf;
         workshopId = _workshopId;
@@ -1470,8 +1422,13 @@ struct WGWorkshop
         state = BATTLEFIELD_WG_OBJECTSTATE_NONE;
     }
 
+    // True for the four capturable workshops.
+    bool IsCapturable() const { return workshopId < WG_CAPTURE_WORKSHOP_COUNT; }
+
     void GiveControlTo(TeamId team, bool init /* for first call in setup*/)
     {
+        TeamId const previousControl = teamControl;
+
         switch (team)
         {
             case TEAM_NEUTRAL:
@@ -1485,7 +1442,7 @@ struct WGWorkshop
                     bf->SendUpdateWorldState(WorkshopsData[workshopId].worldstate, state);
 
                     // Found associate graveyard and update it
-                    if (workshopId < BATTLEFIELD_WG_WORKSHOP_KEEP_WEST)
+                    if (IsCapturable())
                         if (bf->GetGraveyardById(workshopId))
                             bf->GetGraveyardById(workshopId)->GiveControlTo(team);
 
@@ -1504,7 +1461,7 @@ struct WGWorkshop
                         bf->SendWarning(team == TEAM_ALLIANCE ? WorkshopsData[workshopId].takenText : (WorkshopsData[workshopId].takenText + 2));
 
                     // Found associate graveyard and update it
-                    if (workshopId < BATTLEFIELD_WG_WORKSHOP_KEEP_WEST)
+                    if (IsCapturable())
                         if (bf->GetGraveyardById(workshopId))
                             bf->GetGraveyardById(workshopId)->GiveControlTo(team);
 
@@ -1517,12 +1474,17 @@ struct WGWorkshop
         {
             bf->UpdateCounterVehicle(false);
             bf->CapturePointTaken(bf->GetAreaByGraveyardId(workshopId));
+
+            // Workshop graveyard share the workshop id. Ghosts of the team that just lost it can no
+            // longer see a spirit guide here, so move them to a graveyard they can still use.
+            if (IsCapturable())
+                bf->RelocateDeadPlayers(workshopId, previousControl);
         }
     }
 
     void UpdateGraveyardAndWorkshop()
     {
-        if (workshopId < BATTLEFIELD_WG_WORKSHOP_KEEP_WEST)
+        if (IsCapturable())
             bf->GetGraveyardById(workshopId)->GiveControlTo(TeamId(teamControl));
         else
             GiveControlTo(bf->GetDefenderTeam(), true);
@@ -1530,7 +1492,7 @@ struct WGWorkshop
 
     void Save()
     {
-        sWorld->setWorldState(WorkshopsData[workshopId].worldstate, state);
+        sWorldState->setWorldState(WorkshopsData[workshopId].worldstate, state);
     }
 };
 
