@@ -1,3 +1,6 @@
 [submodule "modules/mod-autobalance"]
 	path = modules/mod-autobalance
 	url = https://github.com/azerothcore/mod-autobalance.git
+[submodule "modules/mod-transmog"]
+	path = modules/mod-transmog
+	url = https://github.com/azerothcore/mod-transmog.git
