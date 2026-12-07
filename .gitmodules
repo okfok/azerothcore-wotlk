@@ -4,3 +4,6 @@
 [submodule "modules/mod-transmog"]
 	path = modules/mod-transmog
 	url = https://github.com/azerothcore/mod-transmog.git
+[submodule "modules/mod-Faction-Free"]
+	path = modules/mod-Faction-Free
+	url = https://github.com/gitdalisar/mod-Faction-Free.git
