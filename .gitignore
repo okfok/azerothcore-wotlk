@@ -12,6 +12,7 @@
 !/modules/*.cmake
 /build*/
 /var/*
+/deploy/*
 !/var/build/.gitkeep
 !/var/ccache/.gitkeep
 /env/dist/*
