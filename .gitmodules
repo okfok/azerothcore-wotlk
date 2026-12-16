@@ -7,3 +7,6 @@
 [submodule "modules/mod-Faction-Free"]
 	path = modules/mod-Faction-Free
 	url = https://github.com/gitdalisar/mod-Faction-Free.git
+[submodule "modules/mod-reagent-bank"]
+	path = modules/mod-reagent-bank
+	url = https://github.com/ZhengPeiRu21/mod-reagent-bank.git
